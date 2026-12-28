@@ -4,9 +4,11 @@ version: '3'
 vars:
   APP: build/macos/Build/Products/Release/Homebrew Explorer.app
   # Flutter and Dart from your PATH, or else from the flake's dev shell
-  # (flake.nix), so no Flutter install is needed, only Nix.
+  # (flake.nix), so no Flutter install is needed, only Nix. The flags are for
+  # Nix installs that haven't enabled flakes, which are off by default.
+  NIX_DEVELOP: nix --extra-experimental-features 'nix-command flakes' develop
   NIX:
-    sh: command -v flutter >/dev/null || echo "nix develop -c"
+    sh: command -v flutter >/dev/null || echo "{{.NIX_DEVELOP}} -c"
 
 tasks:
   default:
@@ -59,7 +61,7 @@ tasks:
     desc: A shell with Flutter, Task and CocoaPods from flake.nix
     interactive: true
     cmds:
-      - nix develop
+      - '{{.NIX_DEVELOP}}'
 
   screenshot:
     desc: Build the web demo and screenshot it in a headless browser (needs Dagger and Docker)
