@@ -19,6 +19,18 @@ just that package. When Homebrew refuses an install, upgrade or lookup for
 this reason, the app asks whether to trust the package or its whole tap,
 then tries again.
 
+## Install
+
+From Quine's Homebrew tap (macOS 12 or later):
+
+    brew tap quine/tap https://git.quineglobal.com/quine-global/homebrew-tap.git
+    brew trust quine/tap
+    brew install --cask homebrew-explorer
+
+The tap needs its URL, since `brew tap` otherwise assumes a GitHub repo, and
+Homebrew won't load its casks until you trust it. `brew upgrade` brings new
+versions.
+
 ## Develop
 
 Tasks are defined in `Taskfile.yml` ([go-task](https://taskfile.dev),
@@ -30,3 +42,15 @@ run downloads it); `task shell` opens that shell.
     task check   # format check + analyze + tests (tests include read-only
                  # checks against your real brew)
     task install # release build copied to /Applications
+
+## Release
+
+Set `version` in `pubspec.yaml`, commit, then tag that commit and push the tag:
+
+    git tag -a v1.0.0 -m "What's in it"
+    git push origin v1.0.0
+
+`.forgejo/workflows/release.yml` builds the app, publishes the release and
+updates the cask in
+[the tap](https://git.quineglobal.com/quine-global/homebrew-tap). It needs the
+secret `HOMEBREW_TAP_SSH_KEY`, a deploy key with write access on the tap.
