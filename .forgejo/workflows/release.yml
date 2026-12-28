@@ -97,7 +97,9 @@ jobs:
           APP="build/macos/Build/Products/Release/Homebrew Explorer.app"
           codesign --verify --deep --strict "$APP"
           # The cask offers the app to both kinds of Mac.
-          lipo "$APP/Contents/MacOS/Homebrew Explorer" -verify_arch arm64 x86_64
+          ARCHS=$(lipo -archs "$APP/Contents/MacOS/Homebrew Explorer")
+          echo "Architectures: $ARCHS"
+          [[ " $ARCHS " == *" arm64 "* && " $ARCHS " == *" x86_64 "* ]]
           rm -rf dist && mkdir dist
           ditto -c -k --keepParent "$APP" "dist/$ZIP"
           ls -la dist
