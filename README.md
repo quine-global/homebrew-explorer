@@ -52,5 +52,5 @@ Set `version` in `pubspec.yaml`, commit, then tag that commit and push the tag:
 
 `.forgejo/workflows/release.yml` builds the app, publishes the release and
 updates the cask in
-[the tap](https://git.quineglobal.com/quine-global/homebrew-tap). It needs the
+[the tap](https://git.quineglobal.com/quine-global/homebrew-tap.git). It needs the
 secret `HOMEBREW_TAP_SSH_KEY`, a deploy key with write access on the tap.

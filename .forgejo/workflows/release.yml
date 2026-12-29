@@ -155,7 +155,7 @@ jobs:
             url "$PUBLIC_URL/$GITHUB_REPOSITORY/releases/download/v#{version}/$ZIP"
             name "Homebrew Explorer"
             desc "Browse, install and upgrade Homebrew packages"
-            homepage "$PUBLIC_URL/$GITHUB_REPOSITORY"
+            homepage "$PUBLIC_URL/$GITHUB_REPOSITORY.git"
 
             depends_on macos: :monterey
 
