@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homebrew Explorer: a Mac app for Homebrew</title>
+<meta name="description" content="See what Homebrew has installed, apply upgrades, and find new packages, in a Mac app. Install it with one brew command.">
+<meta property="og:title" content="Homebrew Explorer">
+<meta property="og:description" content="A Mac app for Homebrew. Install it with one brew command.">
+<meta property="og:image" content="https://hbexplorer.quineglobal.com/screenshot.png">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+:root { color-scheme: light dark; --bg: #fff8f2; --fg: #221a10; --dim: #6b5d4c; --line: #e4d5c3; --code: #f6e7d5; --accent: #8a5a00; --button: #e0a030; }
+@media (prefers-color-scheme: dark) { :root { --bg: #18130c; --fg: #efe0cf; --dim: #b8a792; --line: #3b3125; --code: #2a2218; --accent: #f3bd62; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.6 -apple-system, system-ui, sans-serif; }
+main, footer { max-width: 60rem; margin: 0 auto; padding: 0 1.25rem; }
+header { padding: 4.5rem 0 2rem; }
+header img { width: 64px; height: 64px; }
+h1 { font-size: clamp(2.1rem, 6vw, 3.2rem); line-height: 1.1; letter-spacing: -.02em; margin: 1rem 0 .75rem; }
+h2 { font-size: 1.1rem; margin: 0 0 .25rem; }
+.lead { font-size: 1.2rem; color: var(--dim); max-width: 38rem; margin: 0 0 2rem; }
+.install { display: flex; max-width: 41rem; background: var(--code); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.install code { flex: 1; min-width: 0; padding: .9rem 1rem; overflow-x: auto; white-space: nowrap; font: 15px/1.6 ui-monospace, Menlo, monospace; }
+.install button { border: 0; padding: 0 1.25rem; background: var(--button); color: #221a10; font: 600 15px/1 inherit; font-family: inherit; cursor: pointer; }
+.small { font-size: .9rem; color: var(--dim); margin: .75rem 0 0; }
+.shot { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 12px; margin: 1.5rem 0 3rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.75rem 2.5rem; margin-bottom: 3.5rem; }
+.grid p { margin: 0; color: var(--dim); }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.install button:focus-visible { outline-color: #221a10; outline-offset: -4px; }
+footer { border-top: 1px solid var(--line); padding-top: 1.5rem; padding-bottom: 3rem; color: var(--dim); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+<header>
+<img src="/icon.svg" alt="">
+<h1>Homebrew Explorer</h1>
+<p class="lead">A Mac app for Homebrew. See what you have installed, apply upgrades, and find new packages without remembering the commands.</p>
+<div class="install"><code id="cmd">brew install --cask quine-global/tap/homebrew-explorer</code><button type="button" id="copy" hidden>Copy</button></div>
+<p class="small">Paste it into Terminal. Needs macOS 12 or later and <a href="https://brew.sh">Homebrew</a>. <code>brew upgrade</code> brings new versions.</p>
+</header>
+<img class="shot" src="/screenshot.png" width="1280" height="800" alt="Homebrew Explorer's Installed page: a list of packages with their descriptions and versions, one marked outdated.">
+<section class="grid">
+<div><h2>Installed</h2><p>Every formula and cask, with a filter that leaves out what only came along as a dependency.</p></div>
+<div><h2>Outdated</h2><p>What has a newer version, and what it would go to. Upgrade from there and watch Homebrew's output as it runs.</p></div>
+<div><h2>Search</h2><p>Look through formulae and casks, read what they are, and install them.</p></div>
+<div><h2>Taps</h2><p>Browse the taps you've added, and choose which ones Homebrew may trust.</p></div>
+</section>
+</main>
+<footer>It runs your own <code>brew</code>, so the command line and the app always agree. <a href="https://git.quineglobal.com/quine-global/homebrew-explorer">Source</a> · Made by <a href="https://quineglobal.com">Quine Global</a>, not affiliated with the Homebrew project.</footer>
+<script>
+const button = document.getElementById('copy'), cmd = document.getElementById('cmd');
+if (navigator.clipboard) {
+  button.hidden = false;
+  button.onclick = async () => {
+    try { await navigator.clipboard.writeText(cmd.textContent); button.textContent = 'Copied'; }
+    catch { getSelection().selectAllChildren(cmd); button.textContent = 'Press ⌘C'; }
+    setTimeout(() => { button.textContent = 'Copy'; }, 2000);
+  };
+}
+</script>
+</body>
+</html>

@@ -23,13 +23,13 @@ then tries again.
 
 From Quine's Homebrew tap (macOS 12 or later):
 
-    brew tap quine/tap https://git.quineglobal.com/quine-global/homebrew-tap.git
-    brew trust quine/tap
-    brew install --cask homebrew-explorer
+    brew install --cask quine-global/tap/homebrew-explorer
 
-The tap needs its URL, since `brew tap` otherwise assumes a GitHub repo, and
-Homebrew won't load its casks until you trust it. `brew upgrade` brings new
-versions.
+The full name makes Homebrew add the tap, from its GitHub mirror, and trust
+this cask alone. `brew upgrade` brings new versions.
+
+Its website, [hbexplorer.quineglobal.com](https://hbexplorer.quineglobal.com),
+is `site/`: plain files, deployed by `.forgejo/workflows/site.yml`.
 
 ## Develop
 
