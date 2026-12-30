@@ -90,6 +90,19 @@ tasks:
       - task: analyze
       - task: test
 
+  install-nix:
+    desc: Install Nix on an Apple silicon Mac, if it's missing (asks before changing anything; needs sudo)
+    platforms: [darwin/arm64]
+    interactive: true
+    set: [pipefail]
+    # The second test finds an install that this shell's PATH predates.
+    status:
+      - command -v nix || test -x /nix/var/nix/profiles/default/bin/nix
+    cmds:
+      # The NixOS project's installer: https://github.com/NixOS/nix-installer
+      - curl --proto '=https' --tlsv1.2 -sSfL https://channels.nixos.org/nix-latest/nix-installer | sh -s -- install --enable-flakes
+      - echo "Open a new terminal to use Nix. To remove it, run /nix/nix-installer uninstall"
+
   shell:
     desc: A shell with Flutter, Task and CocoaPods from flake.nix
     interactive: true
