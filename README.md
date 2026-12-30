@@ -29,7 +29,8 @@ The full name makes Homebrew add the tap, from its GitHub mirror, and trust
 this cask alone. `brew upgrade` brings new versions.
 
 Its website, [hbexplorer.quineglobal.com](https://hbexplorer.quineglobal.com),
-is `site/`: plain files, deployed by `.forgejo/workflows/site.yml`.
+is its own repo,
+[quine-global/hbexplorer.quineglobal.com](https://git.quineglobal.com/quine-global/hbexplorer.quineglobal.com.git).
 
 ## Develop
 
