@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../brew/models.dart';
 import 'common.dart';
@@ -111,9 +111,8 @@ class _PackageDetailsDialogState extends State<PackageDetailsDialog> {
           state.trust.contains(p.fullName, p.kind) &&
           !(state.tap(p.tap!)?.trusted ?? true))
         OutlinedButton(
-          onPressed: () => _act(
-            () => runTask(context, brew.untrust(p.fullName, trustKind)),
-          ),
+          onPressed: () =>
+              _act(() => runTask(context, brew.untrust(p.fullName, trustKind))),
           child: const Text('Stop trusting'),
         ),
     ];

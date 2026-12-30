@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:homebrew_explorer/brew/brew_client.dart';
 import 'package:homebrew_explorer/main.dart';
@@ -48,12 +48,7 @@ void main() {
             ],
             'casks': [],
           },
-          'trust' => {
-            'taps': [],
-            'formulae': [],
-            'casks': [],
-            'commands': [],
-          },
+          'trust' => {'taps': [], 'formulae': [], 'casks': [], 'commands': []},
           'tap-info' => [
             {
               'name': 'homebrew/core',

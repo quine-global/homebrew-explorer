@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../brew/models.dart';
 import 'common.dart';
@@ -85,10 +85,7 @@ class _SearchPageState extends State<SearchPage> {
                       return EmptyState('No matches for "$_query".');
                     }
                     Widget tile(BuildContext context, SearchResult r) {
-                      final installed = state.installedPackage(
-                        r.name,
-                        r.kind,
-                      );
+                      final installed = state.installedPackage(r.name, r.kind);
                       return ListTile(
                         leading: Icon(kindIcon(r.kind)),
                         title: Row(

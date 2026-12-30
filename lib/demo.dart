@@ -4,7 +4,7 @@
 import 'dart:convert';
 import 'dart:io' show ProcessResult;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'brew/brew_client.dart';
 import 'main.dart';
@@ -28,12 +28,7 @@ Future<ProcessResult> _fakeBrew(
     'info' => _info,
     'outdated' => _outdated,
     'tap-info' => _taps,
-    'trust' => const {
-      'taps': [],
-      'formulae': [],
-      'casks': [],
-      'commands': [],
-    },
+    'trust' => const {'taps': [], 'formulae': [], 'casks': [], 'commands': []},
     _ => null,
   };
   return out == null
@@ -62,17 +57,38 @@ Map<String, Object> _formula(
 
 final _info = {
   'formulae': [
-    _formula('dagger', '0.20.6', 'Portable devkit for CI/CD pipelines',
-        tap: 'dagger/tap'),
+    _formula(
+      'dagger',
+      '0.20.6',
+      'Portable devkit for CI/CD pipelines',
+      tap: 'dagger/tap',
+    ),
     _formula('git', '2.53.0', 'Distributed revision control system'),
-    _formula('go-task', '3.46.3', 'Task runner/build tool that aims to be '
-        'simpler and easier to use'),
-    _formula('jq', '1.8.1', 'Lightweight and flexible command-line JSON '
-        'processor', outdated: true),
-    _formula('oniguruma', '6.9.10', 'Regular expressions library',
-        requested: false),
-    _formula('ripgrep', '15.1.0', 'Search tool like grep and The Silver '
-        'Searcher'),
+    _formula(
+      'go-task',
+      '3.46.3',
+      'Task runner/build tool that aims to be '
+          'simpler and easier to use',
+    ),
+    _formula(
+      'jq',
+      '1.8.1',
+      'Lightweight and flexible command-line JSON '
+          'processor',
+      outdated: true,
+    ),
+    _formula(
+      'oniguruma',
+      '6.9.10',
+      'Regular expressions library',
+      requested: false,
+    ),
+    _formula(
+      'ripgrep',
+      '15.1.0',
+      'Search tool like grep and The Silver '
+          'Searcher',
+    ),
   ],
   'casks': [
     {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../brew/models.dart';
 import 'common.dart';
@@ -85,7 +85,9 @@ class _TapTreeState<T> extends State<TapTree<T>> {
     final rows = <Object>[];
     for (final t in taps) {
       rows.add(t);
-      if (widget.expandAll || _open.contains(t)) rows.addAll(groups[t]!.cast<Object>());
+      if (widget.expandAll || _open.contains(t)) {
+        rows.addAll(groups[t]!.cast<Object>());
+      }
     }
     return ListView.builder(
       shrinkWrap: widget.shrinkWrap,
@@ -101,9 +103,8 @@ class _TapTreeState<T> extends State<TapTree<T>> {
             open: open,
             onToggle: widget.expandAll
                 ? null
-                : () => setState(
-                    () => open ? _open.remove(row) : _open.add(row),
-                  ),
+                : () =>
+                      setState(() => open ? _open.remove(row) : _open.add(row)),
           );
         }
         return Padding(
@@ -144,9 +145,11 @@ class TapRow extends StatelessWidget {
           children: [
             Icon(open ? Icons.expand_more : Icons.chevron_right),
             const SizedBox(width: 4),
-            Icon(tap?.official ?? tapName.startsWith('homebrew/')
-                ? Icons.verified
-                : Icons.source),
+            Icon(
+              tap?.official ?? tapName.startsWith('homebrew/')
+                  ? Icons.verified
+                  : Icons.source,
+            ),
           ],
         ),
         title: Row(

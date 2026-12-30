@@ -174,11 +174,16 @@ void main() {
       expect(installed.where((p) => !p.isInstalled), isEmpty);
     }, skip: brew == null ? 'Homebrew not installed' : false);
 
-    test('lists taps including homebrew/core', () async {
+    // homebrew/core is only there if someone tapped it: brew gets its
+    // formulae from the API otherwise.
+    test('lists the same taps as brew tap', () async {
       final taps = await brew!.taps();
-      expect(taps.map((t) => t.name), contains('homebrew/core'));
-      final core = taps.firstWhere((t) => t.name == 'homebrew/core');
-      expect(core.formulaNames, contains('jq'));
+      final listed = await Process.run(path!, ['tap']);
+      expect(listed.exitCode, 0, reason: '${listed.stderr}');
+      expect(
+        taps.map((t) => t.name),
+        unorderedEquals(const LineSplitter().convert(listed.stdout as String)),
+      );
     }, skip: brew == null ? 'Homebrew not installed' : false);
 
     test('lists what is trusted', () async {

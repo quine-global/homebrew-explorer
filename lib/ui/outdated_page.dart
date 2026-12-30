@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../brew/models.dart';
 import 'common.dart';
@@ -90,35 +90,26 @@ class OutdatedPage extends StatelessWidget {
   Widget _tile(BuildContext context, OutdatedEntry e) {
     final state = AppScope.read(context);
     return ListTile(
-                        leading: Icon(kindIcon(e.kind)),
-                        title: Row(
-                          children: [
-                            Text(e.name),
-                            if (e.pinned) const Tag('pinned'),
-                          ],
-                        ),
-                        subtitle: Text(
-                          '${e.installedVersions.join(', ')}  →  ${e.currentVersion}',
-                          style: const TextStyle(
-                            fontFamily: 'Menlo',
-                            fontSize: 12,
-                          ),
-                        ),
-                        trailing: OutlinedButton(
-                          onPressed: e.pinned
-                              ? null
-                              : () => runTask(
-                                  context,
-                                  state.brew.upgrade(
-                                    name: e.name,
-                                    kind: e.kind,
-                                    greedy: state.greedy,
-                                  ),
-                                ),
-                          child: const Text('Upgrade'),
-                        ),
-                        onTap: () =>
-                            showPackageDetails(context, e.name, e.kind),
-                      );
+      leading: Icon(kindIcon(e.kind)),
+      title: Row(children: [Text(e.name), if (e.pinned) const Tag('pinned')]),
+      subtitle: Text(
+        '${e.installedVersions.join(', ')}  →  ${e.currentVersion}',
+        style: const TextStyle(fontFamily: 'Menlo', fontSize: 12),
+      ),
+      trailing: OutlinedButton(
+        onPressed: e.pinned
+            ? null
+            : () => runTask(
+                context,
+                state.brew.upgrade(
+                  name: e.name,
+                  kind: e.kind,
+                  greedy: state.greedy,
+                ),
+              ),
+        child: const Text('Upgrade'),
+      ),
+      onTap: () => showPackageDetails(context, e.name, e.kind),
+    );
   }
 }

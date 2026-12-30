@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../brew/models.dart';
 import 'common.dart';
@@ -49,22 +49,22 @@ class _TapsPageState extends State<TapsPage> {
                       TapContextMenu(
                         tap: t,
                         child: ListTile(
-                        selected: t.name == selected?.name,
-                        leading: Icon(
-                          t.official ? Icons.verified : Icons.source,
-                        ),
-                        title: Text(t.name),
-                        subtitle: Text(_counts(t)),
-                        trailing: t.trusted
-                            ? null
-                            : Tooltip(
-                                message: 'Not trusted',
-                                child: Icon(
-                                  Icons.gpp_maybe_outlined,
-                                  color: Theme.of(context).colorScheme.error,
+                          selected: t.name == selected?.name,
+                          leading: Icon(
+                            t.official ? Icons.verified : Icons.source,
+                          ),
+                          title: Text(t.name),
+                          subtitle: Text(_counts(t)),
+                          trailing: t.trusted
+                              ? null
+                              : Tooltip(
+                                  message: 'Not trusted',
+                                  child: Icon(
+                                    Icons.gpp_maybe_outlined,
+                                    color: Theme.of(context).colorScheme.error,
+                                  ),
                                 ),
-                              ),
-                        onTap: () => setState(() => _selected = t.name),
+                          onTap: () => setState(() => _selected = t.name),
                         ),
                       ),
                   ],

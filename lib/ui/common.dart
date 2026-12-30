@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../brew/brew_client.dart';
 import '../brew/models.dart';
@@ -73,13 +73,11 @@ Future<bool> trustFor(BuildContext context, UntrustedRefusal refusal) async {
           child: const Text('Cancel'),
         ),
         OutlinedButton(
-          onPressed: () =>
-              Navigator.pop(context, (refusal.tap, TrustKind.tap)),
+          onPressed: () => Navigator.pop(context, (refusal.tap, TrustKind.tap)),
           child: const Text('Trust the tap'),
         ),
         FilledButton(
-          onPressed: () =>
-              Navigator.pop(context, (refusal.name, refusal.kind)),
+          onPressed: () => Navigator.pop(context, (refusal.name, refusal.kind)),
           child: Text('Trust this $kind'),
         ),
       ],
@@ -87,11 +85,7 @@ Future<bool> trustFor(BuildContext context, UntrustedRefusal refusal) async {
   );
   if (choice == null || !context.mounted) return false;
   final brew = AppScope.read(context).brew;
-  return runTask(
-    context,
-    brew.trust(choice.$1, choice.$2),
-    trustRetries: 0,
-  );
+  return runTask(context, brew.trust(choice.$1, choice.$2), trustRetries: 0);
 }
 
 Future<bool> confirm(
