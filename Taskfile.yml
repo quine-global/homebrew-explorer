@@ -28,6 +28,39 @@ tasks:
     cmds:
       - '{{.NIX}} flutter run -d macos'
 
+  watch:
+    desc: Run the demo in Chrome, hot-reloading whenever a Dart file is saved (no Xcode needed)
+    deps: [deps, web-page]
+    interactive: true
+    cmds:
+      # `flutter run` doesn't watch files itself, but hot-reloads on SIGUSR1.
+      # Its pid file exists only while it's ready for the signal.
+      - |
+        {{.NIX}} sh -c '
+          mkdir -p build
+          pid=build/watch.pid seen=build/watch.seen
+          rm -f $pid; touch $seen
+          while sleep 0.5; do
+            touch $seen.next
+            changed=$(find lib -name "*.dart" -newer $seen)
+            if [ -n "$changed" ] && [ -f $pid ]; then
+              mv $seen.next $seen
+              kill -USR1 $(cat $pid)
+            fi
+          done &
+          trap "kill $!" EXIT
+          flutter run -d chrome -t lib/demo.dart --pid-file $pid "$@"
+        ' watch {{.CLI_ARGS}}
+
+  web-page:
+    internal: true
+    # Flutter won't run on the web without this page. It's gitignored, as the
+    # app itself is for macOS only.
+    status: [test -f web/index.html]
+    cmds:
+      - mkdir -p web
+      - echo '<!DOCTYPE html><title>Homebrew Explorer</title><script src="flutter_bootstrap.js" async></script>' > web/index.html
+
   test:
     desc: Run all tests (includes read-only checks against your real brew)
     deps: [deps]

@@ -39,6 +39,8 @@ PATH they take it from the Nix flake's dev shell (`flake.nix`; the first
 run downloads it); `task shell` opens that shell.
 
     task run     # debug build; needs full Xcode, not just the Command Line Tools
+    task watch   # demo with made-up data in Chrome, hot-reloading on save;
+                 # no Xcode needed
     task check   # format check + analyze + tests (tests include read-only
                  # checks against your real brew)
     task install # release build copied to /Applications
