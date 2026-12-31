@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../brew/askpass.dart';
 import '../brew/brew_client.dart';
 
 /// Runs a [BrewTask] and shows its output as it streams in.
@@ -69,19 +70,39 @@ class _TaskDialogState extends State<TaskDialog> {
       content: SizedBox(
         width: 720,
         height: 420,
-        child: Container(
-          decoration: BoxDecoration(
-            color: scheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          padding: const EdgeInsets.all(12),
-          child: SingleChildScrollView(
-            controller: _scroll,
-            child: SelectableText(
-              task.lines.join('\n'),
-              style: const TextStyle(fontFamily: 'Menlo', fontSize: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: Container(
+                decoration: BoxDecoration(
+                  color: scheme.surfaceContainerHighest,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                padding: const EdgeInsets.all(12),
+                child: SingleChildScrollView(
+                  controller: _scroll,
+                  child: SelectableText(
+                    task.lines.join('\n'),
+                    style: const TextStyle(fontFamily: 'Menlo', fontSize: 12),
+                  ),
+                ),
+              ),
             ),
-          ),
+            if (task.askpass case final askpass?)
+              ListenableBuilder(
+                listenable: askpass,
+                builder: (context, _) => switch (askpass.pending) {
+                  final request? => PasswordForm(
+                    // A new request starts with an empty field.
+                    key: ObjectKey(request),
+                    request: request,
+                    onSubmit: askpass.answer,
+                  ),
+                  null => const SizedBox.shrink(),
+                },
+              ),
+          ],
         ),
       ),
       actions: [
@@ -103,4 +124,71 @@ class _TaskDialogState extends State<TaskDialog> {
       ],
     );
   }
+}
+
+/// Asks for the password that `sudo` is waiting for.
+class PasswordForm extends StatefulWidget {
+  const PasswordForm({
+    super.key,
+    required this.request,
+    required this.onSubmit,
+  });
+
+  final PasswordRequest request;
+  final ValueChanged<String> onSubmit;
+
+  @override
+  State<PasswordForm> createState() => _PasswordFormState();
+}
+
+class _PasswordFormState extends State<PasswordForm> {
+  final _password = TextEditingController();
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    // The helper takes an empty answer for a cancelled one.
+    if (_password.text.isNotEmpty) widget.onSubmit(_password.text);
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 16),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: TextField(
+            controller: _password,
+            autofocus: true,
+            obscureText: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            onSubmitted: (_) => _submit(),
+            decoration: InputDecoration(
+              border: const OutlineInputBorder(),
+              prefixIcon: const Icon(Icons.lock_outline),
+              labelText: 'Password for this Mac',
+              helperText: 'Homebrew needs it to change files as administrator.',
+              errorText: widget.request.wrongPassword
+                  ? "That password didn't work. Try again."
+                  : null,
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: FilledButton(
+            onPressed: _submit,
+            child: const Text('Continue'),
+          ),
+        ),
+      ],
+    ),
+  );
 }

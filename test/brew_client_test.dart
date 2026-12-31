@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:homebrew_explorer/brew/askpass.dart';
 import 'package:homebrew_explorer/brew/brew_client.dart';
 import 'package:homebrew_explorer/brew/models.dart';
 
@@ -98,9 +99,11 @@ void main() {
     'BrewTask streams stdout and stderr and records the exit code',
     () async {
       late Map<String, String> seenEnv;
+      final askpass = (await Askpass.start())!;
+      addTearDown(askpass.close);
       final brew = BrewClient(
         brewPath: '/opt/homebrew/bin/brew',
-        askpassPath: '/tmp/askpass',
+        askpass: askpass,
         starter: (exe, args, env) {
           seenEnv = env;
           return Process.start('/bin/sh', [
@@ -123,7 +126,7 @@ void main() {
       expect(notified, greaterThan(2));
       // Mutations may auto-update and may need sudo via the askpass helper.
       expect(seenEnv.containsKey('HOMEBREW_NO_AUTO_UPDATE'), isFalse);
-      expect(seenEnv['SUDO_ASKPASS'], '/tmp/askpass');
+      expect(seenEnv['SUDO_ASKPASS'], askpass.helperPath);
     },
   );
 

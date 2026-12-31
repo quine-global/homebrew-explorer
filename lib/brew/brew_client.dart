@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 
+import 'askpass.dart';
 import 'models.dart';
 
 typedef ProcessRunner = Future<ProcessResult> Function(
@@ -38,15 +39,15 @@ class BrewClient {
     required this.brewPath,
     ProcessRunner? runner,
     ProcessStarter? starter,
-    this.askpassPath,
+    this.askpass,
   }) : _runner = runner ?? _defaultRunner,
        _starter = starter ?? _defaultStarter;
 
   final String brewPath;
 
-  /// A SUDO_ASKPASS helper, so casks that run `sudo` (pkg installers) can
-  /// prompt for a password without a terminal.
-  final String? askpassPath;
+  /// Asks for the password in the app when a cask runs `sudo` (pkg
+  /// installers), as there's no terminal to ask in.
+  final Askpass? askpass;
   final ProcessRunner _runner;
   final ProcessStarter _starter;
 
@@ -92,7 +93,7 @@ class BrewClient {
       'NONINTERACTIVE': '1',
       // Keep queries snappy; an explicit "brew update" is one click away.
       if (readOnly) 'HOMEBREW_NO_AUTO_UPDATE': '1',
-      'SUDO_ASKPASS': ?askpassPath,
+      'SUDO_ASKPASS': ?askpass?.helperPath,
     };
   }
 
@@ -208,6 +209,7 @@ class BrewClient {
   BrewTask task(String title, List<String> args) => BrewTask._(
     title: title,
     args: args,
+    askpass: askpass,
     start: () => _starter(brewPath, args, _environment(readOnly: false)),
   );
 }
@@ -215,11 +217,19 @@ class BrewClient {
 /// A running (or finished) brew command whose output is streamed into
 /// [lines]. Listen to it to rebuild as output arrives.
 class BrewTask extends ChangeNotifier {
-  BrewTask._({required this.title, required this.args, required this.start});
+  BrewTask._({
+    required this.title,
+    required this.args,
+    required this.start,
+    this.askpass,
+  });
 
   final String title;
   final List<String> args;
   final Future<Process> Function() start;
+
+  /// Where to answer when the command needs the user's password.
+  final Askpass? askpass;
 
   final List<String> lines = [];
   int? exitCode;
@@ -228,7 +238,8 @@ class BrewTask extends ChangeNotifier {
 
   /// The same command, not yet run, to try again (say, after trusting
   /// what it needed).
-  BrewTask again() => BrewTask._(title: title, args: args, start: start);
+  BrewTask again() =>
+      BrewTask._(title: title, args: args, start: start, askpass: askpass);
 
   String get output => lines.join('\n');
 
@@ -242,6 +253,7 @@ class BrewTask extends ChangeNotifier {
     _started = true;
     lines.add('\$ $command');
     notifyListeners();
+    askpass?.allow();
     try {
       final p = _process = await start();
       await p.stdin.close();
@@ -257,10 +269,16 @@ class BrewTask extends ChangeNotifier {
     } catch (e) {
       lines.add('Failed to run brew: $e');
       exitCode = -1;
+    } finally {
+      askpass?.deny();
     }
     notifyListeners();
     return exitCode!;
   }
 
-  void cancel() => _process?.kill();
+  void cancel() {
+    _process?.kill();
+    // A sudo that's waiting for the password would outlive brew.
+    askpass?.deny();
+  }
 }

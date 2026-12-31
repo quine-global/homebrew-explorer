@@ -8,8 +8,10 @@ for installs), so it needs Homebrew at `/opt/homebrew` or `/usr/local` and
 runs **without the macOS App Sandbox** (see `macos/Runner/*.entitlements`),
 since a sandboxed app can't launch `brew`.
 
-Casks whose installers need `sudo` prompt for your password via a native
-dialog (a `SUDO_ASKPASS` helper written to the temp dir at launch).
+When a cask needs `sudo`, the window showing brew's progress asks for your
+password. brew runs without a terminal, so `sudo` runs a `SUDO_ASKPASS` helper,
+which asks the app over a socket in a private temp folder
+(`lib/brew/askpass.dart`). The password goes to `sudo` alone and isn't stored.
 
 Homebrew loads nothing from a third-party tap until you trust it (`brew
 trust`). The Taps page marks taps that aren't trusted and can trust or stop

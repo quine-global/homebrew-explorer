@@ -1,7 +1,6 @@
-import 'dart:io';
-
 import 'package:material_ui/material_ui.dart';
 
+import 'brew/askpass.dart';
 import 'brew/brew_client.dart';
 import 'state/app_state.dart';
 import 'ui/common.dart';
@@ -10,32 +9,17 @@ import 'ui/outdated_page.dart';
 import 'ui/search_page.dart';
 import 'ui/taps_page.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   AppState? state;
   final brewPath = BrewClient.locate();
   if (brewPath != null) {
     state = AppState(
-      BrewClient(brewPath: brewPath, askpassPath: _writeAskpass()),
+      BrewClient(brewPath: brewPath, askpass: await Askpass.start()),
     );
     state.refresh();
   }
   runApp(HomebrewExplorerApp(state: state));
-}
-
-/// Writes a SUDO_ASKPASS helper that asks for the password with a native
-/// dialog, for casks whose installers need sudo. Returns null if it can't.
-String? _writeAskpass() {
-  try {
-    final f = File('${Directory.systemTemp.path}/homebrew-explorer-askpass.sh');
-    f.writeAsStringSync('''#!/bin/sh
-exec /usr/bin/osascript -e 'text returned of (display dialog "Homebrew needs your password to continue." default answer "" with hidden answer with title "Homebrew Explorer" with icon caution)'
-''');
-    Process.runSync('chmod', ['700', f.path]);
-    return f.path;
-  } catch (_) {
-    return null;
-  }
 }
 
 class HomebrewExplorerApp extends StatelessWidget {
