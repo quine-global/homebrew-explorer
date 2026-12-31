@@ -135,6 +135,18 @@ tasks:
       - rm -rf "/Applications/Homebrew Explorer.app" /Applications/Taproom.app
       - cp -R "{{.APP}}" "/Applications/Homebrew Explorer.app"
 
+  icon:
+    desc: Render the app icon from macos/icon/app_icon.svg (needs Nix)
+    vars:
+      OUT: macos/Runner/Assets.xcassets/AppIcon.appiconset
+    cmds:
+      - |
+        nix --extra-experimental-features 'nix-command flakes' shell --inputs-from . nixpkgs#librsvg -c sh -ec '
+          for s in 16 32 64 128 256 512 1024; do
+            rsvg-convert -w $s -h $s macos/icon/app_icon.svg -o "{{.OUT}}/app_icon_$s.png"
+          done
+        '
+
   doctor:
     desc: Check the Flutter/Xcode toolchain
     cmds:
