@@ -208,9 +208,14 @@ jobs:
               run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{appdir}}/Homebrew Explorer.app"]
             end
 
+            # com.philippeterson was the app's ID up to 1.0.3.
             zap trash: [
+              "~/Library/Caches/com.quineglobal.homebrew-explorer",
+              "~/Library/HTTPStorages/com.quineglobal.homebrew-explorer",
               "~/Library/Preferences/com.philippeterson.homebrew-explorer.plist",
+              "~/Library/Preferences/com.quineglobal.homebrew-explorer.plist",
               "~/Library/Saved Application State/com.philippeterson.homebrew-explorer.savedState",
+              "~/Library/Saved Application State/com.quineglobal.homebrew-explorer.savedState",
             ]
           end
           CASK
