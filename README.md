@@ -28,7 +28,14 @@ From Quine's Homebrew tap (macOS 12 or later):
     brew install --cask quine-global/tap/homebrew-explorer
 
 The full name makes Homebrew add the tap, from its GitHub mirror, and trust
-this cask alone. `brew upgrade` brings new versions.
+this cask alone.
+
+The app updates itself with [Sparkle](https://sparkle-project.org/): it checks
+at every launch and once a day, and with **Homebrew Explorer › Check for
+Updates…**. `brew upgrade` therefore skips it unless you name it, which 1.0.2
+and older need once, as they can't update themselves:
+
+    brew update && brew upgrade --cask homebrew-explorer
 
 Its website, [hbexplorer.quineglobal.com](https://hbexplorer.quineglobal.com),
 is its own repo,
@@ -48,6 +55,7 @@ Nix on an Apple silicon Mac.
     task check   # format check + analyze + tests (tests include read-only
                  # checks against your real brew)
     task install # release build copied to /Applications
+    task icon    # render the app icon from macos/icon/app_icon.svg
 
 ## Release
 
@@ -56,7 +64,17 @@ Set `version` in `pubspec.yaml`, commit, then tag that commit and push the tag:
     git tag -a v1.0.0 -m "What's in it"
     git push origin v1.0.0
 
+The tag's message is the release notes, which the update window shows.
+
 `.forgejo/workflows/release.yml` builds the app, publishes the release and
-updates the cask in
-[the tap](https://git.quineglobal.com/quine-global/homebrew-tap.git). It needs the
-secret `HOMEBREW_TAP_SSH_KEY`, a deploy key with write access on the tap.
+updates the cask and the Sparkle appcast (`appcasts/homebrew-explorer.xml`) in
+[the tap](https://git.quineglobal.com/quine-global/homebrew-tap.git). It needs
+two secrets, from the `quine-global` organization or this repo:
+
+- `HOMEBREW_TAP_SSH_KEY`, a deploy key with write access on the tap.
+- `SPARKLE_PRIVATE_KEY`, which signs updates. It's the same key as
+  Quintodrome's, Hyper's and Quple's; its public half is `SUPublicEDKey` in
+  `macos/Runner/Info.plist`.
+
+Sparkle compares `CFBundleVersion`, which is the workflow's run number, not
+the version in `pubspec.yaml`.

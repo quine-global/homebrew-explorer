@@ -1,18 +1,24 @@
 name: macOS Release
 
 # Builds Homebrew Explorer.app on the Mac runner. On `v*` tags the same job
-# publishes the Forgejo release and updates the cask in
-# quine-global/homebrew-tap, as pippin's macos.yml does. Run by hand, it only
-# builds, and keeps the app as an artifact.
+# publishes the Forgejo release and updates quine-global/homebrew-tap: the
+# cask, and the Sparkle appcast the app checks for updates
+# (macos/Runner/AppDelegate.swift), as quple's desktop.yml does. Run by hand,
+# it only builds, and keeps the app as an artifact.
 #
 # Releasing: set `version` in pubspec.yaml, then
 #   git tag -a v1.0.0 -m "What's in it" && git push origin v1.0.0
+# The tag's message is the release notes, which the update window shows.
 #
 # The app is only ad-hoc signed (no Apple certificate); the cask strips the
 # quarantine flag so Gatekeeper opens it.
 #
-# Secret, on this repo: HOMEBREW_TAP_SSH_KEY, a private key whose public key
-# is a deploy key with write access on the tap.
+# Secrets, from the quine-global organization (or this repo):
+#   HOMEBREW_TAP_SSH_KEY  a private key whose public key is a deploy key with
+#                         write access on the tap
+#   SPARKLE_PRIVATE_KEY   signs updates; its public half is SUPublicEDKey in
+#                         macos/Runner/Info.plist. The same key as
+#                         Quintodrome's, Hyper's and Quple's.
 
 on:
   push:
@@ -30,6 +36,10 @@ env:
   FLUTTER_SHA256: "2a6c9fef5472d4edf8ca56ac32ba9b09220146c10e07ca219cd4b7d65cb981ae"
   FLUTTER_SUPPRESS_ANALYTICS: "true"
   ZIP: Homebrew-Explorer-macos.app.zip
+  # For its sign_update; the app gets Sparkle itself from the Swift package
+  # in macos/Runner.xcodeproj. Keep the two versions the same.
+  SPARKLE_VERSION: "2.10.1"
+  SPARKLE_SHA256: "1a856d2a9edb8e628de88121d7be04cf0e2167f8641650b78fca00b14244cf27"
 
 jobs:
   build:
@@ -40,11 +50,17 @@ jobs:
       - uses: https://forge.in.quineglobal.com/quine-global/mirror-actions-checkout@v4
 
       # Before the long build, not after it.
-      - name: Check the tag against pubspec.yaml
+      - name: Check the tag against pubspec.yaml, and the signing key
         if: startsWith(github.ref, 'refs/tags/')
         shell: bash
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
         run: |
           set -euo pipefail
+          if [[ -z "$SPARKLE_PRIVATE_KEY" ]]; then
+            echo "::error::SPARKLE_PRIVATE_KEY secret is not set (the organization's or this repo's Settings > Actions > Secrets)"
+            exit 1
+          fi
           VERSION=$(sed -n 's/^version: *\([^+ ]*\).*/\1/p' pubspec.yaml)
           if [[ "$GITHUB_REF_NAME" != "v$VERSION" ]]; then
             echo "::error::Tag $GITHUB_REF_NAME doesn't match pubspec.yaml's version $VERSION"
@@ -96,6 +112,7 @@ jobs:
           flutter build macos --release --build-number "$GITHUB_RUN_NUMBER"
           APP="build/macos/Build/Products/Release/Homebrew Explorer.app"
           codesign --verify --deep --strict "$APP"
+          test -d "$APP/Contents/Frameworks/Sparkle.framework"
           # The cask offers the app to both kinds of Mac.
           ARCHS=$(lipo -archs "$APP/Contents/MacOS/Homebrew Explorer")
           echo "Architectures: $ARCHS"
@@ -103,6 +120,27 @@ jobs:
           rm -rf dist && mkdir dist
           ditto -c -k --keepParent "$APP" "dist/$ZIP"
           ls -la dist
+
+      # Sparkle only installs updates signed with this key.
+      - name: Sign the update
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          TOOLS="$RUNNER_TEMP/sparkle"
+          KEY_FILE="$RUNNER_TEMP/sparkle_key"
+          trap 'rm -rf "$KEY_FILE" "$TOOLS"' EXIT
+          rm -rf "$TOOLS" && mkdir -p "$TOOLS"
+          curl -fsSL --retry 3 -o "$TOOLS/sparkle.tar.xz" \
+            "https://github.com/sparkle-project/Sparkle/releases/download/$SPARKLE_VERSION/Sparkle-$SPARKLE_VERSION.tar.xz"
+          echo "$SPARKLE_SHA256  $TOOLS/sparkle.tar.xz" | shasum -a 256 -c -
+          tar -xf "$TOOLS/sparkle.tar.xz" -C "$TOOLS"
+          (umask 077; printf '%s\n' "$SPARKLE_PRIVATE_KEY" > "$KEY_FILE")
+          # Prints: sparkle:edSignature="..." length="..."
+          "$TOOLS/bin/sign_update" "dist/$ZIP" -f "$KEY_FILE" > signature.txt
+          cat signature.txt
 
       - name: Upload artifacts
         uses: https://code.forgejo.org/forgejo/upload-artifact@v4
@@ -121,6 +159,7 @@ jobs:
           API="$GITHUB_SERVER_URL/api/v1/repos/$GITHUB_REPOSITORY"
           AUTH="Authorization: token $TOKEN"
           NOTES=$(curl -fsS "$API/tags/$GITHUB_REF_NAME" -H "$AUTH" | jq -r '.message // ""')
+          printf '%s\n' "$NOTES" > notes.txt # for the appcast
           RELEASE=$(curl -sS "$API/releases/tags/$GITHUB_REF_NAME" -H "$AUTH")
           RELEASE_ID=$(jq -r '.id // empty' <<<"$RELEASE")
           if [[ -z "$RELEASE_ID" ]]; then
@@ -157,6 +196,9 @@ jobs:
             desc "Browse, install and upgrade Homebrew packages"
             homepage "$PUBLIC_URL/$GITHUB_REPOSITORY.git"
 
+            # The app updates itself (Sparkle), so \`brew upgrade\` leaves it
+            # be unless it's named, or with --greedy.
+            auto_updates true
             depends_on macos: :monterey
 
             app "Homebrew Explorer.app"
@@ -174,6 +216,41 @@ jobs:
           CASK
           cat dist/homebrew-explorer.rb
 
+      # Sparkle compares sparkle:version with the app's CFBundleVersion, which
+      # is the run number (Build, above).
+      - name: Write appcast
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        env:
+          PUBLIC_URL: https://git.quineglobal.com
+        run: |
+          set -euo pipefail
+          VERSION="${GITHUB_REF_NAME#v}"
+          SIGNATURE=$(cat signature.txt)
+          # The notes as HTML, escaped, one line per line.
+          NOTES_HTML=$(sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' -e 's/$/<br>/' notes.txt)
+          # RFC 822, in English whatever the Mac's locale (BSD date has no -R).
+          PUB_DATE=$(LC_ALL=C date -u '+%a, %d %b %Y %H:%M:%S +0000')
+          cat > dist/homebrew-explorer.xml <<APPCAST
+          <?xml version="1.0" encoding="utf-8"?>
+          <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+            <channel>
+              <title>Homebrew Explorer</title>
+              <item>
+                <title>Homebrew Explorer $VERSION</title>
+                <sparkle:version>$GITHUB_RUN_NUMBER</sparkle:version>
+                <sparkle:shortVersionString>$VERSION</sparkle:shortVersionString>
+                <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+                <pubDate>$PUB_DATE</pubDate>
+                <description><![CDATA[$NOTES_HTML]]></description>
+                <enclosure url="$PUBLIC_URL/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$ZIP" type="application/octet-stream" $SIGNATURE/>
+              </item>
+            </channel>
+          </rss>
+          APPCAST
+          xmllint --noout dist/homebrew-explorer.xml
+          cat dist/homebrew-explorer.xml
+
       - name: Push to tap
         if: startsWith(github.ref, 'refs/tags/')
         shell: bash
@@ -183,7 +260,7 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -z "$SSH_KEY" ]]; then
-            echo "::error::HOMEBREW_TAP_SSH_KEY secret is not set (this repo's Settings > Actions > Secrets; its public key needs write access on the tap)"
+            echo "::error::HOMEBREW_TAP_SSH_KEY secret is not set (the organization's or this repo's Settings > Actions > Secrets; its public key needs write access on the tap)"
             exit 1
           fi
           KEY_FILE="$RUNNER_TEMP/tap_key"
@@ -194,11 +271,13 @@ jobs:
           export GIT_SSH_COMMAND="ssh -i $KEY_FILE -o IdentitiesOnly=yes -o UserKnownHostsFile=$KNOWN_HOSTS -o StrictHostKeyChecking=yes"
           rm -rf dist/tap
           git clone -q "$TAP_REPO" dist/tap
+          mkdir -p dist/tap/appcasts
           cp dist/homebrew-explorer.rb dist/tap/Casks/
+          cp dist/homebrew-explorer.xml dist/tap/appcasts/
           cd dist/tap
           git config user.name "Homebrew Explorer release"
           git config user.email "noreply@forge.in.quineglobal.com"
-          git add Casks/homebrew-explorer.rb
-          git diff --cached --quiet && { echo "Cask unchanged"; exit 0; }
+          git add Casks/homebrew-explorer.rb appcasts/homebrew-explorer.xml
+          git diff --cached --quiet && { echo "Cask and appcast unchanged"; exit 0; }
           git commit -q -m "homebrew-explorer ${GITHUB_REF_NAME#v}"
           git push -q
