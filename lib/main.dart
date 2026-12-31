@@ -8,6 +8,7 @@ import 'ui/installed_page.dart';
 import 'ui/outdated_page.dart';
 import 'ui/search_page.dart';
 import 'ui/taps_page.dart';
+import 'ui/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -30,17 +31,11 @@ class HomebrewExplorerApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    ThemeData theme(Brightness b) => ThemeData(
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xFF2BD46B),
-        brightness: b,
-      ),
-    );
     final app = MaterialApp(
       title: 'Homebrew Explorer',
       debugShowCheckedModeBanner: false,
-      theme: theme(Brightness.light),
-      darkTheme: theme(Brightness.dark),
+      theme: appTheme(Brightness.light),
+      darkTheme: appTheme(Brightness.dark),
       home: state == null ? const _NoBrew() : const HomeScreen(),
     );
     // Above MaterialApp so dialogs (which live in the root overlay) see it.

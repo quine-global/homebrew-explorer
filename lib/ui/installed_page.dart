@@ -50,7 +50,9 @@ class _InstalledPageState extends State<InstalledPage> {
                 ),
               ),
               const SizedBox(width: 12),
+              // Ticks come and go with the selection, resizing the row.
               SegmentedButton<PackageKind?>(
+                showSelectedIcon: false,
                 segments: const [
                   ButtonSegment(value: null, label: Text('All')),
                   ButtonSegment(
@@ -66,6 +68,7 @@ class _InstalledPageState extends State<InstalledPage> {
               FilterChip(
                 label: const Text('Requested only'),
                 tooltip: 'Hide formulae installed only as dependencies',
+                showCheckmark: false,
                 selected: _requestedOnly,
                 onSelected: (v) => setState(() => _requestedOnly = v),
               ),

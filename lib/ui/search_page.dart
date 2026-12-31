@@ -95,7 +95,9 @@ class _SearchPageState extends State<SearchPage> {
                             if (installed != null)
                               Tag(
                                 'installed',
-                                color: Theme.of(context).colorScheme.primary,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onPrimaryContainer,
                               ),
                           ],
                         ),
