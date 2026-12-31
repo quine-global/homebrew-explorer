@@ -32,7 +32,7 @@ class HomebrewExplorerApp extends StatelessWidget {
   Widget build(BuildContext context) {
     ThemeData theme(Brightness b) => ThemeData(
       colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xFFE0A030),
+        seedColor: const Color(0xFF2BD46B),
         brightness: b,
       ),
     );
