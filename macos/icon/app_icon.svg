@@ -1,0 +1,32 @@
+<!-- The app icon. `task icon` renders it to macos/Runner/Assets.xcassets. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14705a"/>
+      <stop offset="1" stop-color="#06352d"/>
+    </linearGradient>
+    <linearGradient id="beer" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a5f5d6"/>
+      <stop offset="1" stop-color="#3fcfa2"/>
+    </linearGradient>
+    <linearGradient id="foam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#d8f1fb"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+  </defs>
+  <!-- Apple's grid: an 824-point tile in a 1024-point canvas. -->
+  <rect x="100" y="112" width="824" height="824" rx="186" fill="#000" opacity=".3" filter="url(#shadow)"/>
+  <rect x="100" y="100" width="824" height="824" rx="186" fill="url(#tile)"/>
+  <!-- Handle -->
+  <path d="M640 440h62a68 68 0 0 1 68 68v96a68 68 0 0 1-68 68h-62" fill="none" stroke="#d8f1fb" stroke-width="54"/>
+  <!-- Glass -->
+  <path d="M298 380h364v350a56 56 0 0 1-56 56H354a56 56 0 0 1-56-56z" fill="url(#beer)"/>
+  <g stroke="#0b5042" stroke-width="40" stroke-linecap="round" opacity=".55">
+    <path d="M389 540v148M480 540v148M571 540v148"/>
+  </g>
+  <!-- Foam -->
+  <path d="M330 456a74 74 0 0 1-32-142 92 92 0 0 1 122-66 104 104 0 0 1 154 16 84 84 0 0 1 104 82 60 60 0 0 1-36 110z" fill="url(#foam)"/>
+</svg>

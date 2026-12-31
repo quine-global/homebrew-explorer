@@ -28,5 +28,14 @@
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+	<!-- Sparkle (AppDelegate.swift): the appcast that release.yml writes into
+	     the Homebrew tap, and the public half of the key that signs updates,
+	     the same one as Quintodrome's, Hyper's and Quple's. -->
+	<key>SUFeedURL</key>
+	<string>https://git.quineglobal.com/quine-global/homebrew-tap.git/tree/appcasts/homebrew-explorer.xml?raw=true</string>
+	<key>SUPublicEDKey</key>
+	<string>PasstyI8TVmTzH+i0ICnqwn2Z6BpqwOjcMwpyKhSFXk=</string>
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
 </dict>
 </plist>
