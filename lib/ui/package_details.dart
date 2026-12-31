@@ -202,7 +202,7 @@ class _Details extends StatelessWidget {
               ),
               Tag(p.kind.label),
               if (p.isInstalled)
-                Tag('installed', color: theme.colorScheme.primary),
+                Tag('installed', color: theme.colorScheme.onPrimaryContainer),
               if (p.outdated)
                 Tag('outdated', color: theme.colorScheme.tertiary),
               if (p.pinned) const Tag('pinned'),
@@ -228,7 +228,9 @@ class _Details extends StatelessWidget {
                     onTap: () => openUrl(p.homepage!),
                     child: Text(
                       p.homepage!,
-                      style: TextStyle(color: theme.colorScheme.primary),
+                      style: TextStyle(
+                        color: theme.colorScheme.onPrimaryContainer,
+                      ),
                     ),
                   ),
                 ),
